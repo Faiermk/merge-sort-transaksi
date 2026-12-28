@@ -3,7 +3,8 @@
 const $ = id => document.getElementById(id);
 let frames = [], posisi = 0, timer = null, jumlahElemen = 0;
 
-function rekamLangkah(angka) {
+function rekamLangkah(angka, turun) {
+  let fase = 0, meja = null;
   const hasilFrame = [];
   const simpul = [];          // kotak-kotak pada pohon
   const susunan = [...angka]; // isi grafik batang
@@ -12,7 +13,8 @@ function rekamLangkah(angka) {
   // simpan salinan keadaan saat ini
   function rekam(teks, sorot = {}) {
     hasilFrame.push({
-      teks, banding,
+      teks, banding, fase,
+      meja: meja && JSON.parse(JSON.stringify(meja)),
       simpul: simpul.map(s => ({ ...s, isi: [...s.isi], terpakai: [...s.terpakai] })),
       susunan: [...susunan],
       aktif: sorot.aktif || null,   // [awal, akhir) bagian yang dikerjakan
@@ -32,12 +34,14 @@ function rekamLangkah(angka) {
   function urutkan(s) {
     const aktif = [s.awal, s.awal + s.isi.length];
     if (s.isi.length === 1) {
+      fase = 1; meja = { satu: s.isi[0] };
       rekam(`<b>Kondisi dasar:</b> ${tulis(s.isi)} hanya 1 elemen, jadi sudah terurut.`, { aktif });
       return s.isi;
     }
     const tengah = Math.floor(s.isi.length / 2);
     const kiri = buat(s.isi.slice(0, tengah), s.awal, s.dalam + 1);
     const kanan = buat(s.isi.slice(tengah), s.awal + tengah, s.dalam + 1);
+    fase = 1; meja = { asal: s.isi, kiri: kiri.isi, kanan: kanan.isi };
     rekam(`<b>Bagi (divide):</b> ${tulis(s.isi)} dipecah menjadi ${tulis(kiri.isi)} dan ${tulis(kanan.isi)}.`, { aktif });
 
     const a = urutkan(kiri), b = urutkan(kanan);
@@ -45,20 +49,27 @@ function rekamLangkah(angka) {
     let i = 0, j = 0;
     s.isi = Array(a.length + b.length).fill(null);
 
+    // isi "meja gabung" untuk ditampilkan
+    function aturMeja(pilih) {
+      fase = 2; meja = { gabung: true, a, b, i, j, hasil, pilih };
+    }
+
     // perbarui kotak induk dan grafik batang
     function perbarui() {
       hasil.forEach((v, k) => s.isi[k] = v);
       [...hasil, ...a.slice(i), ...b.slice(j)].forEach((v, k) => susunan[s.awal + k] = v);
     }
 
+    aturMeja(null);
     rekam(`<b>Gabung (merge):</b> siapkan tempat untuk menggabungkan ${tulis(a)} dan ${tulis(b)}.`, { aktif });
 
     while (i < a.length && j < b.length) {
       banding++;
-      const ambilKiri = a[i] <= b[j];
+      const ambilKiri = turun ? a[i] >= b[j] : a[i] <= b[j];
+      aturMeja(ambilKiri ? "kiri" : "kanan");
       const depan = s.awal + hasil.length;
       rekam(`<b>Bandingkan</b> ${a[i]} (kiri) dengan ${b[j]} (kanan). ` +
-            `${ambilKiri ? a[i] : b[j]} diambil${a[i] === b[j] ? " (nilai sama, kiri didahulukan)" : " karena lebih kecil"}.`,
+            `${ambilKiri ? a[i] : b[j]} diambil${a[i] === b[j] ? " (nilai sama, kiri didahulukan)" : (turun ? " karena lebih besar" : " karena lebih kecil")}.`,
             { aktif, kotak: [[kiri.id, i], [kanan.id, j]], batang: [depan, depan + a.length - i] });
       if (ambilKiri) { hasil.push(a[i]); kiri.terpakai.push(i++); }
       else { hasil.push(b[j]); kanan.terpakai.push(j++); }
@@ -68,6 +79,7 @@ function rekamLangkah(angka) {
     while (j < b.length) { hasil.push(b[j]); kanan.terpakai.push(j++); }
     perbarui();
     s.terurut = true;
+    aturMeja(null);
     rekam(`Sisa elemen langsung disalin. Hasil gabungan: <b>${tulis(hasil)}</b>.`, { aktif });
     return hasil;
   }
@@ -75,8 +87,29 @@ function rekamLangkah(angka) {
   const akar = buat(angka, 0, 0);
   rekam(`Data awal: ${tulis(angka)}. Tekan <b>Putar</b> atau <b>Maju</b> untuk mulai.`);
   const hasil = urutkan(akar);
+  fase = 3; meja = { selesai: hasil };
   rekam(`<b>Selesai!</b> Data terurut: <b>${tulis(hasil)}</b> dengan ${banding} perbandingan.`);
   return hasilFrame;
+}
+
+// deretan kotak besar; kelas(k) memberi warna tiap kotak
+function deret(judul, isi, kelas) {
+  return `<div class="kelompok"><small>${judul}</small><div class="deret">` +
+    isi.map((v, k) => `<div class="ubin ${kelas(k)}">${v ?? ""}</div>`).join("") + "</div></div>";
+}
+
+function gambarMeja(m) {
+  if (!m) return deret("Data awal", frames[0].susunan, () => "bagi");
+  if (m.satu !== undefined) return deret("Tinggal 1 angka = sudah terurut", [m.satu], () => "urut");
+  if (m.selesai) return deret("Hasil akhir", m.selesai, () => "urut");
+  if (!m.gabung) return deret("Sebelum dibagi", m.asal, () => "bagi") + '<div class="panah">⬇ dibagi dua</div>' +
+    '<div class="sisi">' + deret("Kiri", m.kiri, () => "bagi") + deret("Kanan", m.kanan, () => "bagi") + "</div>";
+  const warna = (nama, depan) => k =>
+    k < depan ? "terpakai" : k === depan && m.pilih ? "banding" + (m.pilih === nama ? " dipilih" : "") : "bagi";
+  const total = m.a.length + m.b.length;
+  return '<div class="sisi">' + deret("Kiri", m.a, warna("kiri", m.i)) + deret("Kanan", m.b, warna("kanan", m.j)) +
+    '</div><div class="panah">⬇ yang terpilih masuk ke hasil</div>' +
+    deret("Hasil gabungan", Array.from({ length: total }, (_, k) => m.hasil[k]), k => k < m.hasil.length ? "urut" : "kosong");
 }
 
 function gambar() {
@@ -87,6 +120,8 @@ function gambar() {
   $("simBanding").textContent = f.banding;
   $("simLangkah").textContent = `Langkah ${posisi + 1} dari ${frames.length}`;
   $("simGeser").value = posisi;
+  $("meja").innerHTML = gambarMeja(f.meja);
+  [1, 2, 3].forEach(n => $("fase" + n).classList.toggle("nyala", f.fase === n));
 
   // Grafik batang (garis nol dipakai agar nilai negatif turun ke bawah)
   const maks = Math.max(0, ...f.susunan), min = Math.min(0, ...f.susunan);
@@ -161,7 +196,7 @@ function muatSimulasi(angka) {
   berhenti();
   $("simInput").value = angka.join(", ");
   jumlahElemen = angka.length;
-  frames = rekamLangkah(angka);
+  frames = rekamLangkah(angka, $("simArah").value === "turun");
   $("simGeser").max = frames.length - 1;
   $("grafik").textContent = "";
   pindah(0);
@@ -179,6 +214,7 @@ function dariInput() {
 }
 
 $("simMulai").addEventListener("click", dariInput);
+$("simArah").addEventListener("change", dariInput);
 $("simInput").addEventListener("keydown", e => { if (e.key === "Enter") dariInput(); });
 $("simAcak").addEventListener("click", () =>
   muatSimulasi(Array.from({ length: 8 }, () => Math.floor(Math.random() * 120) - 20)));

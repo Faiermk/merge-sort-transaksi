@@ -58,6 +58,7 @@ const rupa = n => n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumF
 let data = [], hasilCari = null, halaman = 0, sudahUrut = false;
 
 function tampilkan() {
+  el("arah").disabled = !sudahUrut;
   const sumber = hasilCari || data;
   const total = Math.max(1, Math.ceil(sumber.length / PER_HALAMAN));
   halaman = Math.min(Math.max(halaman, 0), total - 1);

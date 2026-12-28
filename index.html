@@ -9,7 +9,7 @@
 <body>
 <main>
   <h1>Merge Sort Transaksi</h1>
-  <p>Pahami cara kerja Merge Sort lewat simulasi, lalu urutkan data transaksi dari file CSV.</p>
+  <p>Pahami cara kerja Merge Sort lewat simulasi, lalu urutkan data transaksi dari file CSV berdasarkan Nilai Transaksi (Quantity × UnitPrice).</p>
 
   <section class="card" id="simulasi">
     <h2>Simulasi Merge Sort</h2>
@@ -19,20 +19,23 @@
       <button id="simAcak">Acak</button>
     </div>
     <p class="bantuan">Isi 2 sampai 12 angka, pisahkan dengan koma. Desimal memakai titik.</p>
+    <div class="baris">
+      <label>Arah urutan:
+        <select id="simArah">
+          <option value="naik">Ascending (kecil → besar)</option>
+          <option value="turun">Descending (besar → kecil)</option>
+        </select>
+      </label>
+    </div>
 
-    <div class="legenda">
-      <span><i class="w-bagi"></i>Dibagi</span>
-      <span><i class="w-banding"></i>Dibandingkan</span>
-      <span><i class="w-urut"></i>Sudah terurut</span>
+    <div class="fase">
+      <div id="fase1"><b>1. Bagi</b><span>Pecah data jadi dua sampai tinggal 1 angka</span></div>
+      <div id="fase2"><b>2. Gabung</b><span>Bandingkan angka terdepan, ambil satu</span></div>
+      <div id="fase3"><b>3. Selesai</b><span>Semua angka sudah terurut</span></div>
     </div>
 
     <p id="simPenjelasan" aria-live="polite"></p>
-
-    <h3>Grafik susunan data</h3>
-    <div class="gulir"><div id="grafik"></div></div>
-
-    <h3>Pohon pembagian dan penggabungan</h3>
-    <div class="gulir"><div id="pohon"></div></div>
+    <div id="meja"></div>
 
     <div class="baris kendali">
       <button id="simAwal">⏮ Awal</button>
@@ -43,6 +46,17 @@
     </div>
     <input type="range" id="simGeser" min="0" value="0" aria-label="Langkah">
     <p class="bantuan"><span id="simLangkah"></span> · Perbandingan: <b id="simBanding">0</b></p>
+
+    <h3>Peta proses (baca dari atas ke bawah)</h3>
+    <div class="legenda">
+      <span><i class="w-bagi"></i>Dibagi</span>
+      <span><i class="w-banding"></i>Dibandingkan</span>
+      <span><i class="w-urut"></i>Sudah terurut</span>
+    </div>
+    <div class="gulir"><div id="pohon"></div></div>
+
+    <h3>Grafik tinggi nilai</h3>
+    <div class="gulir"><div id="grafik"></div></div>
   </section>
 
   <h2>Data Transaksi (CSV)</h2>
@@ -61,10 +75,10 @@
       <input type="text" id="cari" placeholder="Cari InvoiceNo, mis. 536365">
       <button id="btnCari" disabled>Cari</button>
       <button id="btnReset" disabled>Tampilkan semua</button>
-      <label>Tampilan:
-        <select id="arah">
-          <option value="naik">Terkecil → terbesar</option>
-          <option value="turun">Terbesar → terkecil</option>
+      <label>Urutkan Nilai Transaksi:
+        <select id="arah" disabled>
+          <option value="naik">Ascending (kecil → besar)</option>
+          <option value="turun">Descending (besar → kecil)</option>
         </select>
       </label>
     </div>
