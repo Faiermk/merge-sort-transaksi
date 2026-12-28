@@ -1,0 +1,53 @@
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #f4f6f9; color: #1f2933; margin: 0; padding: 24px; }
+  main { max-width: 960px; margin: auto; }
+  h1 { margin: 0 0 4px; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 4px #0001; }
+  input, select, button { font: inherit; padding: 8px 12px; border: 1px solid #cbd2d9; border-radius: 6px; }
+  button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
+  button:disabled { background: #9aa5b1; cursor: default; }
+  .baris { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tabel { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { padding: 8px; border-bottom: 1px solid #e4e7eb; text-align: left; white-space: nowrap; }
+  td.angka, th.angka { text-align: right; }
+  .negatif { color: #c81e1e; }
+
+/* ===== Simulasi ===== */
+h2 { margin: 24px 0 8px; }
+.card h2 { margin-top: 0; }
+h3 { font-size: 1rem; margin: 16px 0 8px; }
+#simInput { flex: 1; min-width: 220px; }
+.bantuan { color: #616e7c; font-size: .9rem; margin: 6px 0; }
+.legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: .9rem; }
+.legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; }
+.w-bagi { background: #60a5fa; }
+.w-banding { background: #fbbf24; }
+.w-urut { background: #34d399; }
+#simPenjelasan { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px; min-height: 72px; border-radius: 6px; }
+.gulir { overflow-x: auto; }
+
+#grafik { display: grid; gap: 6px; min-width: 420px; }
+.kolom { text-align: center; font-size: .8rem; }
+.area { position: relative; height: 170px; }
+.batang { position: absolute; left: 10%; width: 80%; background: #cbd5e1; border-radius: 4px;
+          transition: height .3s, bottom .3s, background .3s; }
+.nol { position: absolute; left: 0; right: 0; height: 1px; background: #9aa5b1; }
+
+#pohon { display: grid; row-gap: 12px; min-width: 620px; }
+.simpul { display: flex; justify-content: center; gap: 2px; margin: 0 3px; }
+.kotak { flex: 1; max-width: 58px; min-width: 0; padding: 8px 1px; text-align: center; font-size: .8rem;
+         border-radius: 6px; background: #60a5fa; overflow: hidden; transition: background .3s, transform .3s; }
+.kotak.kosong { background: #fff; border: 1px dashed #9aa5b1; }
+.kotak.terpakai { opacity: .3; }
+.batang.banding, .kotak.banding { background: #fbbf24; }
+.kotak.banding { transform: translateY(-4px); font-weight: 700; }
+.batang.urut, .kotak.urut { background: #34d399; }
+.batang.aktif { background: #60a5fa; }
+
+.kendali { margin-top: 16px; justify-content: center; }
+#simGeser { width: 100%; margin-top: 12px; }
+
+input[type=file] { max-width: 100%; }
+#simInput { min-width: 0; flex-basis: 220px; }
+@media (max-width: 500px) { body { padding: 12px; } }

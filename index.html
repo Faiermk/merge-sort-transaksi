@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merge Sort Transaksi</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <h1>Merge Sort Transaksi</h1>
+  <p>Pahami cara kerja Merge Sort lewat simulasi, lalu urutkan data transaksi dari file CSV.</p>
+
+  <section class="card" id="simulasi">
+    <h2>Simulasi Merge Sort</h2>
+    <div class="baris">
+      <input type="text" id="simInput" value="38, 27, -15, 43, 3, 9, 82, 10" aria-label="Angka simulasi">
+      <button id="simMulai">Pakai angka ini</button>
+      <button id="simAcak">Acak</button>
+    </div>
+    <p class="bantuan">Isi 2 sampai 12 angka, pisahkan dengan koma. Desimal memakai titik.</p>
+
+    <div class="legenda">
+      <span><i class="w-bagi"></i>Dibagi</span>
+      <span><i class="w-banding"></i>Dibandingkan</span>
+      <span><i class="w-urut"></i>Sudah terurut</span>
+    </div>
+
+    <p id="simPenjelasan" aria-live="polite"></p>
+
+    <h3>Grafik susunan data</h3>
+    <div class="gulir"><div id="grafik"></div></div>
+
+    <h3>Pohon pembagian dan penggabungan</h3>
+    <div class="gulir"><div id="pohon"></div></div>
+
+    <div class="baris kendali">
+      <button id="simAwal">⏮ Awal</button>
+      <button id="simMundur">◀ Mundur</button>
+      <button id="simPutar">▶ Putar</button>
+      <button id="simMaju">Maju ▶</button>
+      <label>Kecepatan <input type="range" id="simCepat" min="1" max="5" value="2"></label>
+    </div>
+    <input type="range" id="simGeser" min="0" value="0" aria-label="Langkah">
+    <p class="bantuan"><span id="simLangkah"></span> · Perbandingan: <b id="simBanding">0</b></p>
+  </section>
+
+  <h2>Data Transaksi (CSV)</h2>
+
+  <section class="card">
+    <div class="baris">
+      <input type="file" id="file" accept=".csv">
+      <button id="btnUrut" disabled>Urutkan (Merge Sort)</button>
+      <button id="btnKeSimulasi" disabled>Lihat di simulasi</button>
+    </div>
+    <p id="status">Belum ada file.</p>
+  </section>
+
+  <section class="card">
+    <div class="baris">
+      <input type="text" id="cari" placeholder="Cari InvoiceNo, mis. 536365">
+      <button id="btnCari" disabled>Cari</button>
+      <button id="btnReset" disabled>Tampilkan semua</button>
+      <label>Tampilan:
+        <select id="arah">
+          <option value="naik">Terkecil → terbesar</option>
+          <option value="turun">Terbesar → terkecil</option>
+        </select>
+      </label>
+    </div>
+    <p id="info"></p>
+    <div class="tabel">
+      <table>
+        <thead>
+          <tr><th>No</th><th>InvoiceNo</th><th class="angka">Quantity</th>
+              <th class="angka">UnitPrice</th><th class="angka">Nilai Transaksi</th></tr>
+        </thead>
+        <tbody id="isi"></tbody>
+      </table>
+    </div>
+    <div class="baris" style="margin-top:12px">
+      <button id="prev" disabled>‹ Sebelumnya</button>
+      <span id="halaman"></span>
+      <button id="next" disabled>Berikutnya ›</button>
+    </div>
+  </section>
+</main>
+<script src="js/mergesort.js"></script>
+<script src="js/simulasi.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
